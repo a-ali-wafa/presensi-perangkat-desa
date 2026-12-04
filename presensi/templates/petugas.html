@@ -1,0 +1,144 @@
+{% extends "base.html" %}
+{% from "_kartu.html" import kartu_petugas, inisial, kunci, sumber_teks %}
+{% block judul %}Halaman Petugas: Presensi Perangkat Desa{% endblock %}
+{% block isi %}
+
+{% set s = status.get(nama) if nama else None %}
+
+<div class="page-hdr">
+  <span class="hdr-ic" aria-hidden="true">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3.2" y="5.5" width="17.6" height="13" rx="3"/><circle cx="9" cy="11" r="2.2"/>
+      <path d="M5.8 16.2c.6-1.6 1.9-2.4 3.2-2.4s2.6.8 3.2 2.4"/><path d="M15 10h3.2"/><path d="M15 13.2h3.2"/>
+    </svg>
+  </span>
+  <div>
+    <div class="hdr-title">{{ nama or 'Halaman petugas' }}</div>
+    <div class="hdr-sub">{{ jabatan or 'Presensi harian balai desa' }}</div>
+  </div>
+</div>
+
+{% if nama %}
+<section class="card" style="display:flex;flex-direction:column;gap:12px;">
+  <div style="display:flex;align-items:center;gap:12px;">
+    <div class="avatar av-{{ kunci(s) }}" style="width:52px;height:52px;font-size:16px;">{{ inisial(nama) }}</div>
+    <div style="flex:1;min-width:0;">
+      <div class="meta-line" style="margin-bottom:4px;">Status tampil di Beranda &amp; halaman Warga</div>
+      {% if not s %}
+        <span class="lencana lencana-kosong">Belum ada data</span>
+      {% else %}
+        <span class="lencana {{ s.css_class }}">{{ s.label }}</span>
+      {% endif %}
+    </div>
+  </div>
+  <div class="sensor-strip">
+    {% if s %}
+      <span class="chipx ok">Sumber: {{ sumber_teks(s.sumber) }}</span>
+      <span class="chipx">Diperbarui {{ s.waktu|sejak }} ({{ s.waktu|jam }})</span>
+      {% if s.berlaku_sampai %}<span class="chipx">Berlaku s.d. {{ s.berlaku_sampai|jam }}</span>{% endif %}
+    {% else %}
+      <span class="chipx">Belum ada laporan masuk dari akun ini</span>
+    {% endif %}
+  </div>
+  <p class="tiny" style="margin:0;">
+    Presensi utama dikirim otomatis dari aplikasi Android petugas (GPS, BSSID Wi-Fi, beacon BLE).
+    Tombol di bawah adalah koreksi manual dan status khusus.
+  </p>
+</section>
+
+<section class="card">
+  <h3 class="sec" style="margin-bottom:10px;">Koreksi &amp; status manual</h3>
+  <form method="post" class="grid2" style="gap:10px;">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <button class="qa q-hadir" name="aksi" value="hadir" type="submit">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/></svg>
+      Ada di balai
+      <small>hadir</small>
+    </button>
+    <button class="qa q-dinas" name="aksi" value="dinas_luar" type="submit">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <rect x="3" y="7.5" width="18" height="11" rx="2.5"/><path d="M8.5 7.5V6a2 2 0 0 1 2-2h3a2 2 0 0 1 2 2v1.5"/></svg>
+      Dinas luar
+      <small>tugas di luar</small>
+    </button>
+    <button class="qa q-izin" name="aksi" value="izin" type="submit">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M8 5h11"/><path d="M8 12h11"/><path d="M8 19h11"/><path d="M4 5h.01"/><path d="M4 12h.01"/><path d="M4 19h.01"/></svg>
+      Izin
+      <small>ada keterangan</small>
+    </button>
+    <button class="qa q-sakit" name="aksi" value="sakit" type="submit">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 20s-7-4.4-7-9.2A3.8 3.8 0 0 1 12 8a3.8 3.8 0 0 1 7 2.8C19 15.6 12 20 12 20z"/></svg>
+      Sakit
+      <small>tidak bisa datang</small>
+    </button>
+    <button class="qa q-tidak" name="aksi" value="tidak" type="submit" style="grid-column:1/-1;">
+      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M15 4.5V8"/><path d="M9 19.5v-3.5a2 2 0 0 1-2-2V8a3.5 3.5 0 0 1 7 0"/><path d="M6 21l12-12"/></svg>
+      Tidak ada (keluar area)
+      <small>status jadi Tidak ada</small>
+    </button>
+  </form>
+</section>
+
+<section class="card">
+  <h3 class="sec" style="margin-bottom:6px;">Rekan perangkat desa</h3>
+  <div class="list">
+    {% for p in daftar %}
+      {% if p.nama != nama %}{{ kartu_petugas(p, status.get(p.nama)) }}{% endif %}
+    {% endfor %}
+  </div>
+</section>
+
+<section class="card">
+  <div style="display:flex;align-items:center;gap:12px;justify-content:space-between;flex-wrap:wrap;">
+    <div>
+      <h3 class="sec" style="margin-bottom:4px;">Sesi petugas</h3>
+      <p class="tiny" style="margin:0;">Identitas diambil dari akun yang masuk. Ganti petugas = keluar lalu masuk ulang.</p>
+    </div>
+    <div class="baris-tombol">
+      <a class="tombol secondary sm" href="{{ url_for('petugas_janji') }}">Jadwal janji</a>
+      <form method="post" action="{{ url_for('petugas_keluar') }}">
+        <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+        <button type="submit" class="secondary sm">Keluar</button>
+      </form>
+    </div>
+  </div>
+</section>
+
+<section class="card">
+  <details>
+    <summary>Alamat koneksi &amp; berkas aplikasi Android</summary>
+    <p class="tiny" style="margin:10px 0 6px;">
+      HP pada Wi-Fi yang sama: <span class="kotak-kode">http://{{ ip }}:5000</span><br>
+      Emulator di laptop: <span class="kotak-kode">http://10.0.2.2:5000</span>
+    </p>
+    {% if apk_available %}
+    <a class="tombol secondary sm" href="{{ url_for('download_apk') }}">Unduh PresensiDesa.apk</a>
+    {% else %}
+    <p class="tiny" style="margin:0;">Berkas APK belum tersedia di folder server.</p>
+    {% endif %}
+  </details>
+</section>
+
+<section class="card">
+  <details>
+    <summary>Inspektur Privasi: JSON terakhir yang tercatat</summary>
+    <pre class="kode-blok">{% if last_payload %}{{ last_payload }}{% else %}(Belum ada pengiriman API){% endif %}</pre>
+  </details>
+</section>
+{% else %}
+<section class="card">
+  <p class="muted" style="margin:0;">Masuk sebagai petugas untuk mengakses halaman ini.</p>
+  <p style="margin:12px 0 0;"><a class="tombol" href="{{ url_for('petugas_masuk') }}">Masuk petugas</a></p>
+</section>
+{% endif %}
+{% endblock %}

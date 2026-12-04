@@ -1,0 +1,934 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mockup Revisi UI - Presensi Perangkat Desa</title>
+<style>
+  :root{
+    --paper:#F6F4EF; --card:#FFFFFF; --line:#E5E1D8; --line-strong:#DCD8CE;
+    --ink:#16211C; --ink-soft:#56625B;
+    --green:#1F6B4A; --green-dark:#175239; --green-soft:#E6F0EA;
+    --amber:#8A6100; --amber-soft:#FDF1D6; --amber-accent:#D99B1E;
+    --red:#A2331F; --red-soft:#FBE9E5; --red-accent:#D64531;
+    --blue:#1D4E89; --blue-soft:#E6EFFA; --blue-accent:#2F6FBD;
+    --purple:#5C3D8F; --purple-soft:#F0EBF8; --purple-accent:#7D56B8;
+    --neutral-accent:#B5BDB7;
+    --shadow:0 1px 2px rgba(22,33,28,.06), 0 6px 18px rgba(22,33,28,.07);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{
+    margin:0;padding:40px 32px 72px;background:#101412;color:#E9EEEA;
+    font-family:"Segoe UI",system-ui,-apple-system,Roboto,sans-serif;
+  }
+  body>h1{font-size:22px;margin:0 0 6px;font-weight:700;letter-spacing:-.2px}
+  body>p.lead{margin:0 0 34px;color:#9FB0A6;font-size:14px;max-width:84ch;line-height:1.6}
+  .board{display:flex;flex-wrap:wrap;gap:34px 30px;align-items:flex-start}
+  .slot{width:372px}
+  .slot>.cap{font-size:12.5px;color:#9FB0A6;margin:0 0 10px;display:flex;gap:8px;align-items:baseline}
+  .slot>.cap b{color:#E9EEEA;font-size:13px;font-weight:600}
+  .slot>.cap span{color:#8AA093}
+
+  /* phone shell */
+  .ph{
+    width:372px;height:780px;background:#0B0E0C;border-radius:38px;padding:10px;
+    box-shadow:0 24px 60px rgba(0,0,0,.55), inset 0 0 0 1px rgba(255,255,255,.07);
+  }
+  .scr{position:relative;width:100%;height:100%;border-radius:29px;overflow:hidden;background:var(--paper);color:var(--ink);display:flex;flex-direction:column}
+  .sb{height:34px;flex:0 0 34px;display:flex;align-items:center;justify-content:space-between;padding:0 18px;font-size:12px;font-weight:600;color:var(--ink)}
+  .sb.on-white{background:var(--card)}
+  .sb.on-dark{background:var(--green-dark);color:#fff}
+  .sb .r{display:flex;gap:5px;align-items:center}
+  .sb svg{display:block}
+  .body{flex:1;overflow:hidden;position:relative}
+  .scroll{position:absolute;inset:0;overflow-y:auto;scrollbar-width:none}
+  .scroll::-webkit-scrollbar{display:none}
+
+  /* top app bar */
+  .bar{flex:0 0 auto;height:56px;display:flex;align-items:center;gap:6px;padding:0 8px 0 6px;background:var(--card);border-bottom:1px solid var(--line)}
+  .bar.dark{background:var(--green-dark);border-bottom:0;color:#fff}
+  .bar .t{font-size:17px;font-weight:700;letter-spacing:-.2px;flex:1;padding-left:10px}
+  .ib{width:48px;height:48px;border-radius:50%;display:grid;place-items:center;color:var(--green);flex:0 0 auto}
+  .bar.dark .ib{color:#EAF3EE}
+
+  /* soft page header (Janji Temu style) */
+  .page-hdr{
+    padding:10px 14px 6px;display:flex;align-items:center;gap:12px;
+    background:linear-gradient(155deg,#F6F4EF 58%,#E3EFE8 100%);
+  }
+  .hdr-ic{
+    width:44px;height:44px;border-radius:14px;background:var(--green-soft);border:1px solid #CFE3D7;
+    display:grid;place-items:center;color:var(--green-dark);flex:0 0 auto;
+  }
+  .hdr-title{font-size:19px;font-weight:800;letter-spacing:-.3px;color:var(--ink);line-height:1.15}
+  .hdr-sub{font-size:12px;color:var(--ink-soft);margin-top:2px}
+
+  /* bottom nav */
+  .nav{flex:0 0 auto;display:flex;background:var(--card);border-top:1px solid var(--line-strong);padding:6px 6px 8px;gap:4px}
+  .nav a{flex:1;min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:5px 0;font-size:11px;font-weight:600;color:var(--ink-soft);text-decoration:none;position:relative;border-radius:12px}
+  .nav a.on{color:var(--green-dark);background:var(--green-soft);font-weight:700}
+  .nav .pill{position:absolute;top:3px;right:calc(50% - 24px);min-width:17px;height:17px;border-radius:9px;background:var(--red);color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;padding:0 4px}
+  .home{flex:0 0 auto;height:16px;background:var(--card);display:grid;place-items:center}
+  .home i{width:104px;height:4px;border-radius:2px;background:#1A1F1C;opacity:.55;display:block}
+
+  /* content primitives */
+  .pad{padding:12px 14px 20px;display:flex;flex-direction:column;gap:12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:var(--shadow)}
+  .card.pad{padding:14px;gap:10px}
+  .row{display:flex;align-items:center;gap:12px}
+  .between{justify-content:space-between}
+  h3.sec{margin:0;font-size:12px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-soft)}
+  .tiny{font-size:12px;color:var(--ink-soft);line-height:1.4}
+
+  /* hero modern green (no percentage) */
+  .hero-mod{
+    background:var(--card);border:1px solid var(--line);border-radius:18px;overflow:hidden;
+    box-shadow:0 6px 20px rgba(23,82,57,.12);
+  }
+  .hero-top{
+    background:linear-gradient(135deg,#1F6B4A 0%,#175239 100%);
+    padding:12px 14px;color:#fff;display:flex;align-items:center;justify-content:space-between;gap:10px;
+  }
+  .hero-brand{display:flex;align-items:center;gap:10px;font-size:14.5px;font-weight:700}
+  .hero-brand .sep{width:1px;height:16px;background:rgba(255,255,255,.32)}
+  .live-pill{
+    display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;
+    background:rgba(255,255,255,.16);color:#fff;font-size:11.5px;font-weight:700;
+  }
+  .dot{width:7px;height:7px;border-radius:50%;background:#6EE7A0;box-shadow:0 0 0 3px rgba(110,231,160,.28)}
+  .hero-mid{
+    padding:14px 14px 13px;display:flex;align-items:center;gap:14px;background:var(--card);
+  }
+  .hero-ratio{padding-right:14px;border-right:1px solid var(--line);flex:0 0 auto}
+  .hero-num{font-size:32px;font-weight:800;letter-spacing:-1px;line-height:1;color:var(--green-dark)}
+  .hero-lbl{font-size:12px;font-weight:700;color:var(--ink);margin-top:4px}
+  .hero-vis{flex:1;min-width:0;display:flex;flex-direction:column;gap:8px}
+  .people-row{display:flex;align-items:center;gap:6px}
+  .hero-foot{
+    background:var(--green-soft);padding:9px 12px;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    font-size:11.5px;font-weight:600;color:var(--green-dark);border-top:1px solid #D5E6DC;
+  }
+  .hero-foot span{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+  .hero-foot .fsep{width:1px;height:13px;background:#BFD7C9}
+
+  /* semantic status badges */
+  .badge{display:inline-flex;align-items:center;gap:5px;height:26px;padding:0 10px;border-radius:13px;font-size:11.5px;font-weight:700;white-space:nowrap}
+  .bdot{width:7px;height:7px;border-radius:50%;background:currentColor}
+  .b-hadir{background:var(--green-soft);color:var(--green-dark)}
+  .b-dinas{background:var(--amber-soft);color:var(--amber)}
+  .b-izin{background:var(--blue-soft);color:var(--blue)}
+  .b-sakit{background:var(--purple-soft);color:var(--purple)}
+  .b-tidak{background:var(--red-soft);color:var(--red)}
+  .b-kosong{background:#ECEAE3;color:#4C554E}
+
+  /* avatar with subtle status ring */
+  .avatar{width:44px;height:44px;border-radius:50%;display:grid;place-items:center;font-size:14px;font-weight:800;flex:0 0 auto}
+  .av-hadir{background:var(--green-soft);color:var(--green-dark);box-shadow:inset 0 0 0 2px #9ED1B4}
+  .av-dinas{background:var(--amber-soft);color:var(--amber);box-shadow:inset 0 0 0 2px #ECC878}
+  .av-izin{background:var(--blue-soft);color:var(--blue);box-shadow:inset 0 0 0 2px #A2C4EC}
+  .av-sakit{background:var(--purple-soft);color:var(--purple);box-shadow:inset 0 0 0 2px #C8B5E8}
+  .av-tidak{background:var(--red-soft);color:var(--red);box-shadow:inset 0 0 0 2px #E8ADA3}
+  .av-kosong{background:#ECEAE3;color:#4C554E;box-shadow:inset 0 0 0 2px #CFD4D0}
+
+  /* accent card (left bar like reference images 1 & 3) */
+  .list{display:flex;flex-direction:column;gap:10px}
+  .acard{
+    background:var(--card);border:1px solid var(--line);border-radius:16px;padding:12px 13px 12px 15px;
+    box-shadow:var(--shadow);position:relative;overflow:hidden;
+  }
+  .acard::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--neutral-accent)}
+  .acard.st-hadir::before{background:var(--green)}
+  .acard.st-dinas::before{background:var(--amber-accent)}
+  .acard.st-izin::before{background:var(--blue-accent)}
+  .acard.st-sakit::before{background:var(--purple-accent)}
+  .acard.st-tidak::before{background:var(--red-accent)}
+  .acard.st-kosong::before{background:var(--neutral-accent)}
+
+  /* staff card layout matching image 1 */
+  .staff-row{display:flex;align-items:center;gap:11px}
+  .staff-mid{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+  .staff-nm{font-size:14.5px;font-weight:700;letter-spacing:-.15px;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .meta-line{display:flex;align-items:center;gap:5px;font-size:12px;color:var(--ink-soft);line-height:1.3}
+  .staff-right{display:flex;flex-direction:column;align-items:flex-end;gap:8px;flex:0 0 auto}
+  .btn-janji-solid{
+    height:36px;padding:0 12px;border-radius:18px;background:linear-gradient(180deg,var(--green),var(--green-dark));
+    color:#fff;font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;
+    box-shadow:0 2px 6px rgba(23,82,57,.24);white-space:nowrap;
+  }
+  .btn-janji-soft{
+    height:36px;padding:0 12px;border-radius:18px;background:var(--green-soft);border:1px solid #C9E2D3;
+    color:var(--green-dark);font-size:12px;font-weight:700;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;
+  }
+
+  /* appointment card matching image 3 */
+  .appt-top{display:flex;gap:12px;align-items:flex-start}
+  .appt-vsep{width:1px;align-self:stretch;background:var(--line);margin:2px 0}
+  .appt-info{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+  .appt-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px}
+  .appt-note{
+    margin-top:10px;border-radius:12px;padding:10px 11px;display:flex;gap:9px;align-items:flex-start;
+    font-size:12px;line-height:1.45;
+  }
+  .appt-note.ok{background:var(--green-soft);color:#123F2C;border:1px solid #D3E8DC}
+  .appt-note.bad{background:var(--red-soft);color:#7C2717;border:1px solid #F2D6CE}
+  .appt-note b{display:block;font-size:12px;margin-bottom:1px}
+
+  /* chips & segmented pill (image 3 style) */
+  .chip{height:40px;padding:0 14px;border-radius:20px;border:1px solid var(--line-strong);background:var(--card);font-size:12.5px;font-weight:600;color:var(--ink-soft);display:inline-flex;align-items:center;gap:6px;white-space:nowrap}
+  .chip.on{background:var(--green);border-color:var(--green);color:#fff}
+  .chips{display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;padding:2px 0}
+  .chips::-webkit-scrollbar{display:none}
+
+  .seg-pill{display:flex;background:#E9E6DF;border-radius:999px;padding:4px;gap:4px}
+  .seg-pill .seg-btn{
+    flex:1;min-height:42px;border-radius:999px;display:flex;align-items:center;justify-content:center;gap:7px;
+    font-size:13px;font-weight:700;color:var(--ink-soft);
+  }
+  .seg-pill .seg-btn.on{background:linear-gradient(180deg,var(--green),var(--green-dark));color:#fff;box-shadow:0 2px 8px rgba(23,82,57,.24)}
+
+  .sensor-strip{
+    min-height:42px;padding:6px 12px;border-radius:12px;background:#F1EFE9;border:1px solid var(--line);
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;
+  }
+  .chipx{font-size:11.5px;font-weight:700;color:var(--ink-soft);display:inline-flex;align-items:center;gap:4px}
+  .chipx.ok{color:var(--green-dark)}
+
+  /* buttons */
+  .btn{min-height:50px;padding:0 16px;border-radius:14px;display:flex;align-items:center;justify-content:center;gap:9px;font-size:15px;font-weight:700;color:#fff;background:linear-gradient(180deg,var(--green),var(--green-dark));box-shadow:0 2px 0 #0F3D2A, var(--shadow)}
+  .btn.sec{min-height:46px;background:var(--card);color:var(--green-dark);border:1px solid var(--line-strong);box-shadow:var(--shadow);font-weight:700}
+  .btn.sm{min-height:44px;font-size:13.5px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  .qa{min-height:58px;padding:8px;border-radius:14px;background:var(--card);border:1px solid var(--line-strong);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:13px;font-weight:700;color:var(--ink);box-shadow:var(--shadow)}
+  .qa small{font-size:11px;font-weight:600;color:var(--ink-soft)}
+
+  .field{display:flex;flex-direction:column;gap:5px}
+  .field label{font-size:12px;font-weight:700;color:var(--ink-soft)}
+  .inp{min-height:48px;border-radius:12px;border:1px solid var(--line-strong);background:#FCFBF8;padding:0 13px;display:flex;align-items:center;font-size:14.5px;color:var(--ink);gap:9px}
+  .inp.pw{justify-content:space-between}
+  .inp.ta{min-height:76px;padding:11px 13px;align-items:flex-start;color:var(--ink);line-height:1.45}
+  .inp .val{font-weight:600}
+
+  .banner{border-radius:16px;padding:12px 13px;display:flex;gap:11px;align-items:flex-start;font-size:13px;line-height:1.45}
+  .bn-ok{background:var(--green-soft);border:1px solid #C9E2D3;color:#123F2C}
+  .bn-warn{background:var(--amber-soft);border:1px solid #F0DCA8;color:#6B4A00}
+  .banner b{display:block;font-size:13.5px;margin-bottom:2px}
+
+  .prog{height:4px;border-radius:2px;background:var(--green-soft);overflow:hidden}
+  .prog i{display:block;height:100%;width:45%;background:var(--green);border-radius:2px}
+
+  .json{background:#0F1512;color:#BFE3CE;border-radius:12px;padding:11px 12px;font:11.5px/1.55 ui-monospace,Consolas,monospace;white-space:pre;overflow-x:auto}
+  .json .k{color:#7FC7FF}.json .s{color:#9BE3A0}
+  .chk{display:flex;gap:7px;align-items:center;font-size:12px;font-weight:600;color:var(--green-dark)}
+
+  .note{font-size:12.5px;color:#9FB0A6;margin:8px 0 0;line-height:1.5}
+  .divider{height:1px;background:var(--line)}
+
+  .scrim{position:absolute;inset:0;background:rgba(11,14,12,.45);display:flex;flex-direction:column;justify-content:flex-end}
+  .sheet{background:var(--card);border-radius:22px 22px 0 0;box-shadow:0 -12px 34px rgba(22,33,28,.25);padding:10px 14px 18px}
+  .grab{width:38px;height:4px;border-radius:2px;background:var(--line-strong);margin:2px auto 12px}
+
+  .kv{display:flex;justify-content:space-between;gap:10px;font-size:12.5px;padding:8px 0;border-bottom:1px dashed var(--line)}
+  .kv:last-child{border-bottom:0}
+  .kv b{font-weight:700;color:var(--ink)}
+  .kv span{color:var(--ink-soft)}
+  .menu-row{display:flex;align-items:center;gap:12px;padding:12px 14px;min-height:54px}
+</style>
+</head>
+<body>
+
+<h1>Mockup Revisi UI - Presensi Perangkat Desa</h1>
+<p class="lead">Versi final yang diselaraskan dengan contoh referensi: teks filler &amp; penjelasan teknis dihapus dari layar Pilih Peran/Login, Hero Beranda memakai gaya <b>Modern Green</b> (visual 5 ikon orang tanpa angka persen), kartu perangkat memakai aksen garis kiri + ring avatar + tombol <code>Buat Janji</code> adaptif (hijau solid untuk yang hadir), dan seluruh layar Janji Temu memakai segmented pill hijau + kartu beraksen selaras.</p>
+
+<div class="board">
+
+  <!-- 1. PILIH PERAN -->
+  <div class="slot">
+    <p class="cap"><b>1. Pilih Peran</b><span>RoleChooser</span></p>
+    <div class="ph"><div class="scr">
+      <div class="sb"><span>07:42</span><span class="r">
+        <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="2.5" height="11" rx="1"/></svg>
+        <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 4.2A10 10 0 0 1 14 4.2M3.4 6.8a6.6 6.6 0 0 1 8.2 0"/><circle cx="7.5" cy="9.4" r="1.1" fill="currentColor" stroke="none"/></svg>
+        <svg width="22" height="11" viewBox="0 0 22 11" fill="none" stroke="currentColor"><rect x=".6" y=".6" width="18" height="9.8" rx="2.6"/><rect x="2.2" y="2.2" width="13" height="6.6" rx="1.6" fill="currentColor"/><path d="M20.4 4v3" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </span></div>
+      <div class="body"><div class="scroll" style="display:flex;flex-direction:column;justify-content:center;padding:0 20px">
+        <div style="text-align:center">
+          <div style="width:68px;height:68px;border-radius:22px;background:linear-gradient(165deg,#1F6B4A,#175239);display:grid;place-items:center;margin:0 auto 18px;box-shadow:0 10px 24px rgba(23,82,57,.26)">
+            <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M9.5 21v-5h5v5"/></svg>
+          </div>
+          <div style="font-size:23px;font-weight:800;letter-spacing:-.5px;color:var(--ink)">Presensi Perangkat Desa</div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:12px;margin-top:28px">
+          <div class="card" style="padding:16px;min-height:78px;display:flex;gap:13px;align-items:center;border-color:#C9E2D3;box-shadow:0 2px 0 #0F3D2A22, var(--shadow)">
+            <div style="width:46px;height:46px;border-radius:14px;background:var(--green-soft);display:grid;place-items:center;flex:0 0 auto">
+              <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#175239" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v7a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-7"/><path d="M2 8.5 12 3l10 5.5"/><path d="M9.5 16.5 12 19l4.5-5"/></svg>
+            </div>
+            <div style="flex:1">
+              <div style="font-size:16px;font-weight:700;color:var(--ink)">Perangkat Desa (Petugas)</div>
+              <div style="font-size:12.5px;color:var(--ink-soft);margin-top:3px;line-height:1.4">Masuk untuk kirim presensi dan kelola jadwal janji</div>
+            </div>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#56625B" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+          </div>
+          <div class="card" style="padding:16px;min-height:78px;display:flex;gap:13px;align-items:center">
+            <div style="width:46px;height:46px;border-radius:14px;background:var(--blue-soft);display:grid;place-items:center;flex:0 0 auto">
+              <svg width="23" height="23" viewBox="0 0 24 24" fill="none" stroke="#1D4E89" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg>
+            </div>
+            <div style="flex:1">
+              <div style="font-size:16px;font-weight:700;color:var(--ink)">Warga / Masyarakat</div>
+              <div style="font-size:12.5px;color:var(--ink-soft);margin-top:3px;line-height:1.4">Cek kehadiran perangkat desa dan buat janji temu</div>
+            </div>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#56625B" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+          </div>
+        </div>
+        <div style="display:flex;justify-content:center;margin-top:26px">
+          <span class="chip" style="border-color:#C6D6E8;color:var(--blue);background:var(--blue-soft)">Pengaturan Server (Demo)</span>
+        </div>
+      </div></div>
+      <div class="home"><i></i></div>
+    </div></div>
+    <p class="note">Bersih tanpa subjudul desa fiktif maupun catatan privasi panjang di bawah tombol.</p>
+  </div>
+
+  <!-- 2. LOGIN PETUGAS -->
+  <div class="slot">
+    <p class="cap"><b>2. Login Petugas</b><span>Login</span></p>
+    <div class="ph"><div class="scr">
+      <div class="sb on-white"><span>07:42</span><span class="r">
+        <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="2.5" height="11" rx="1"/></svg>
+        <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 4.2A10 10 0 0 1 14 4.2M3.4 6.8a6.6 6.6 0 0 1 8.2 0"/><circle cx="7.5" cy="9.4" r="1.1" fill="currentColor" stroke="none"/></svg>
+        <svg width="22" height="11" viewBox="0 0 22 11" fill="none" stroke="currentColor"><rect x=".6" y=".6" width="18" height="9.8" rx="2.6"/><rect x="2.2" y="2.2" width="13" height="6.6" rx="1.6" fill="currentColor"/><path d="M20.4 4v3" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </span></div>
+      <div class="bar"><div class="ib"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div><div class="t">Masuk Petugas</div><div class="ib"></div></div>
+      <div class="body"><div class="scroll"><div class="pad" style="padding-top:18px">
+        <div class="card pad">
+          <div style="font-size:16px;font-weight:700;color:var(--ink);letter-spacing:-.2px">Akun perangkat desa</div>
+          <div class="divider" style="margin:2px 0"></div>
+          <div class="field"><label>Nama pengguna</label><div class="inp"><span class="val">abdul</span></div></div>
+          <div class="field"><label>Kata sandi</label><div class="inp pw"><span class="val">desa&#8226;&#8226;&#8226;&#8226;&#8226;&#8226;</span>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#56625B" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+          </div></div>
+          <div class="btn" style="margin-top:6px">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M15 17l5-5-5-5"/><path d="M20 12H9"/><path d="M12 4H6a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h6"/></svg>
+            Masuk
+          </div>
+          <div class="prog"><i></i></div>
+          <div class="tiny" style="text-align:center">Memeriksa akun...</div>
+        </div>
+        <div class="card" style="padding:13px 14px">
+          <div class="row between">
+            <div>
+              <div class="tiny" style="font-weight:700;letter-spacing:.05em;text-transform:uppercase">Server aktif</div>
+              <div style="font-size:14px;font-weight:700;color:var(--ink);margin-top:4px">Online (PA)</div>
+              <div class="tiny" style="margin-top:2px">Salim653.pythonanywhere.com</div>
+            </div>
+            <div style="display:flex;flex-direction:column;gap:6px;align-items:flex-end">
+              <span class="chip">Ubah</span>
+              <span class="tiny" style="color:var(--green-dark);font-weight:700">Terhubung</span>
+            </div>
+          </div>
+        </div>
+      </div></div></div>
+      <div class="home"><i></i></div>
+    </div></div>
+    <p class="note">Teks petunjuk format username dan catatan masa berlaku sesi 8 jam dihapus agar form login ringkas dan profesional.</p>
+  </div>
+
+  <!-- 3. BERANDA WARGA (HERO MODERN GREEN TANPA PERSEN + CARD SESUAI CONTOH) -->
+  <div class="slot">
+    <p class="cap"><b>3. Beranda Warga</b><span>Modern Green (tanpa %) + Card</span></p>
+    <div class="ph"><div class="scr">
+      <div class="sb on-white"><span>07:42</span><span class="r">
+        <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="2.5" height="11" rx="1"/></svg>
+        <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 4.2A10 10 0 0 1 14 4.2M3.4 6.8a6.6 6.6 0 0 1 8.2 0"/><circle cx="7.5" cy="9.4" r="1.1" fill="currentColor" stroke="none"/></svg>
+        <svg width="22" height="11" viewBox="0 0 22 11" fill="none" stroke="currentColor"><rect x=".6" y=".6" width="18" height="9.8" rx="2.6"/><rect x="2.2" y="2.2" width="13" height="6.6" rx="1.6" fill="currentColor"/><path d="M20.4 4v3" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </span></div>
+      <div class="bar"><div class="t" style="padding-left:12px">Balai Desa</div>
+        <div class="ib" title="Bukti Privasi &amp; Diagnostik"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v6c0 4.2-3 7.4-7.5 9-4.5-1.6-7.5-4.8-7.5-9V6L12 3Z"/><path d="M9 12.2l2 2 4-4.2"/></svg></div>
+        <div class="ib" title="Muat Ulang"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.6"/><path d="M20 5v5h-5"/></svg></div>
+      </div>
+      <div class="body"><div class="scroll"><div class="pad" style="gap:11px">
+
+        <!-- HERO MODERN GREEN TANPA PERSEN -->
+        <div class="hero-mod">
+          <div class="hero-top">
+            <div class="hero-brand">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M9.5 21v-5h5v5"/></svg>
+              <span class="sep"></span>
+              <span>Kehadiran Perangkat</span>
+            </div>
+            <span class="live-pill"><span class="dot"></span>Live</span>
+          </div>
+          <div class="hero-mid">
+            <div class="hero-ratio">
+              <div class="hero-num">2/5</div>
+              <div class="hero-lbl">Perangkat Hadir</div>
+            </div>
+            <div class="hero-vis">
+              <div class="people-row" aria-label="2 dari 5 perangkat hadir">
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="#1F6B4A"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0z"/></svg>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="#1F6B4A"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0z"/></svg>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="#CBD3CE"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0z"/></svg>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="#CBD3CE"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0z"/></svg>
+                <svg width="24" height="24" viewBox="0 0 24 24" fill="#CBD3CE"><circle cx="12" cy="7.5" r="3.5"/><path d="M5 20a7 7 0 0 1 14 0z"/></svg>
+              </div>
+              <div class="tiny" style="color:var(--ink);font-weight:600">2 hadir dari 5 perangkat</div>
+            </div>
+          </div>
+          <div class="hero-foot">
+            <span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 1.8"/></svg>
+              07.30 - 16.00
+            </span>
+            <span class="fsep"></span>
+            <span>
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.6"/><path d="M20 5v5h-5"/></svg>
+              Diperbarui: 07:42:10
+            </span>
+          </div>
+        </div>
+
+        <div class="chips">
+          <span class="chip on">Semua (5)</span><span class="chip">Hadir (2)</span><span class="chip">Dinas/Izin (2)</span><span class="chip">Belum/Tidak (1)</span>
+        </div>
+
+        <!-- CARD PERANGKAT SESUAI CONTOH GAMBAR 1 -->
+        <div class="list">
+          <div class="acard st-hadir">
+            <div class="staff-row">
+              <div class="avatar av-hadir">AA</div>
+              <div class="staff-mid">
+                <div class="staff-nm">Abdul Aziz, S.Pd.</div>
+                <div class="meta-line">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  Sekretaris Desa
+                </div>
+                <div class="meta-line">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 1.8"/></svg>
+                  Di balai sejak 07:35
+                </div>
+              </div>
+              <div class="staff-right">
+                <span class="badge b-hadir"><span class="bdot"></span>Ada di Balai</span>
+                <span class="btn-janji-solid">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+                  Buat Janji
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="acard st-hadir">
+            <div class="staff-row">
+              <div class="avatar av-hadir">SA</div>
+              <div class="staff-mid">
+                <div class="staff-nm">Siti Aminah, S.AP.</div>
+                <div class="meta-line">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  Kaur Keuangan
+                </div>
+                <div class="meta-line">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 1.8"/></svg>
+                  Di balai sejak 07:28
+                </div>
+              </div>
+              <div class="staff-right">
+                <span class="badge b-hadir"><span class="bdot"></span>Ada di Balai</span>
+                <span class="btn-janji-solid">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+                  Buat Janji
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="acard st-dinas">
+            <div class="staff-row">
+              <div class="avatar av-dinas">BS</div>
+              <div class="staff-mid">
+                <div class="staff-nm">Budi Santoso</div>
+                <div class="meta-line">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  Kaur Umum
+                </div>
+                <div class="meta-line">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 1.8"/></svg>
+                  Pembaruan 07:40
+                </div>
+              </div>
+              <div class="staff-right">
+                <span class="badge b-dinas"><span class="bdot"></span>Dinas Luar</span>
+                <span class="btn-janji-soft">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+                  Buat Janji
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="acard st-izin">
+            <div class="staff-row">
+              <div class="avatar av-izin">NH</div>
+              <div class="staff-mid">
+                <div class="staff-nm">Nur Hasanah, S.Pd.I.</div>
+                <div class="meta-line">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  Kasi Sosial
+                </div>
+                <div class="meta-line">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 1.8"/></svg>
+                  Pembaruan 07:15
+                </div>
+              </div>
+              <div class="staff-right">
+                <span class="badge b-izin"><span class="bdot"></span>Izin</span>
+                <span class="btn-janji-soft">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+                  Buat Janji
+                </span>
+              </div>
+            </div>
+          </div>
+
+          <div class="acard st-kosong">
+            <div class="staff-row">
+              <div class="avatar av-kosong">RH</div>
+              <div class="staff-mid">
+                <div class="staff-nm">Rahmat Hidayat</div>
+                <div class="meta-line">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="7" width="18" height="13" rx="2"/><path d="M8 7V5a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>
+                  Staf Operasional
+                </div>
+                <div class="meta-line">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 1.8"/></svg>
+                  Belum ada pembaruan
+                </div>
+              </div>
+              <div class="staff-right">
+                <span class="badge b-kosong">Belum Update</span>
+                <span class="btn-janji-soft">
+                  <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+                  Buat Janji
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div></div></div>
+      <nav class="nav">
+        <a class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M9.5 21v-5h5v5"/></svg><span>Beranda</span></a>
+        <a><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span>Janji Temu</span></a>
+        <a><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor" stroke="none"/></svg><span>Info</span></a>
+      </nav>
+      <div class="home"><i></i></div>
+    </div></div>
+    <p class="note">Hero card gaya <b>Modern Green</b> (5 ikon orang tanpa persen + footer jam &amp; waktu sync). Kartu perangkat memakai garis aksen kiri, ring avatar, ikon jabatan/jam, dan tombol <code>Buat Janji</code> hijau solid untuk yang hadir.</p>
+  </div>
+
+  <!-- 4. JANJI TEMU WARGA (AJUKAN) -->
+  <div class="slot">
+    <p class="cap"><b>4. Ajukan Janji</b><span>Tab Janji Temu (Warga)</span></p>
+    <div class="ph"><div class="scr">
+      <div class="sb"><span>07:42</span><span class="r">
+        <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="2.5" height="11" rx="1"/></svg>
+        <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 4.2A10 10 0 0 1 14 4.2M3.4 6.8a6.6 6.6 0 0 1 8.2 0"/><circle cx="7.5" cy="9.4" r="1.1" fill="currentColor" stroke="none"/></svg>
+        <svg width="22" height="11" viewBox="0 0 22 11" fill="none" stroke="currentColor"><rect x=".6" y=".6" width="18" height="9.8" rx="2.6"/><rect x="2.2" y="2.2" width="13" height="6.6" rx="1.6" fill="currentColor"/><path d="M20.4 4v3" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </span></div>
+      <div class="page-hdr">
+        <div class="hdr-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M12 13v4M10 15h4"/></svg></div>
+        <div style="flex:1">
+          <div class="hdr-title">Janji Temu</div>
+          <div class="hdr-sub">Ajukan jadwal dengan perangkat desa</div>
+        </div>
+        <div class="ib" title="Muat Ulang"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.6"/><path d="M20 5v5h-5"/></svg></div>
+      </div>
+      <div class="body"><div class="scroll"><div class="pad" style="gap:12px">
+        <div class="seg-pill">
+          <div class="seg-btn on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Ajukan Janji</div>
+          <div class="seg-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Janji Saya (3)</div>
+        </div>
+        <div class="card pad" style="gap:12px">
+          <div class="field"><label>Perangkat yang dituju</label><div class="inp" style="justify-content:space-between"><span class="val">Abdul Aziz, S.Pd. (Sekretaris Desa)</span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#56625B" stroke-width="2.2" stroke-linecap="round"><path d="M6 9l6 6 6-6"/></svg></div></div>
+          <div class="field"><label>Nama Anda</label><div class="inp"><span class="val">Rina Wati</span></div></div>
+          <div class="field"><label>Nomor WA / Telepon</label><div class="inp"><span class="val">0812 3456 7890</span></div></div>
+          <div class="row" style="gap:10px;align-items:flex-start">
+            <div class="field" style="flex:1"><label>Tanggal</label><div class="inp" style="justify-content:space-between"><span class="val">08 Des 2026</span>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#1F6B4A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></div></div>
+            <div class="field" style="flex:1"><label>Jam</label><div class="inp" style="justify-content:space-between"><span class="val">10:00</span>
+              <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#1F6B4A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3.2 2"/></svg></div></div>
+          </div>
+          <div class="field"><label>Keperluan</label><div class="inp ta">Legalisasi surat tanah untuk pengajuan kredit usaha.</div></div>
+          <div class="btn">Kirim Janji Temu</div>
+          <div class="tiny" style="text-align:center">Nomor HP hanya dapat dilihat admin, tidak dibagikan ke publik.</div>
+        </div>
+      </div></div></div>
+      <nav class="nav">
+        <a><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M9.5 21v-5h5v5"/></svg><span>Beranda</span></a>
+        <a class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span>Janji Temu</span></a>
+        <a><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor" stroke="none"/></svg><span>Info</span></a>
+      </nav>
+      <div class="home"><i></i></div>
+    </div></div>
+    <p class="note">Header &amp; segmented pill hijau solid diselaraskan dengan contoh Janji Temu.</p>
+  </div>
+
+  <!-- 5. JANJI SAYA (SESUAI CONTOH GAMBAR 3) -->
+  <div class="slot">
+    <p class="cap"><b>5. Janji Saya</b><span>Tab Janji Temu - Tracking (Warga)</span></p>
+    <div class="ph"><div class="scr">
+      <div class="sb"><span>07:42</span><span class="r">
+        <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="2.5" height="11" rx="1"/></svg>
+        <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 4.2A10 10 0 0 1 14 4.2M3.4 6.8a6.6 6.6 0 0 1 8.2 0"/><circle cx="7.5" cy="9.4" r="1.1" fill="currentColor" stroke="none"/></svg>
+        <svg width="22" height="11" viewBox="0 0 22 11" fill="none" stroke="currentColor"><rect x=".6" y=".6" width="18" height="9.8" rx="2.6"/><rect x="2.2" y="2.2" width="13" height="6.6" rx="1.6" fill="currentColor"/><path d="M20.4 4v3" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </span></div>
+      <div class="page-hdr">
+        <div class="hdr-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M12 13v4M10 15h4"/></svg></div>
+        <div style="flex:1">
+          <div class="hdr-title">Janji Temu</div>
+          <div class="hdr-sub">Kelola janji temu Anda dengan perangkat desa</div>
+        </div>
+        <div class="ib" title="Muat Ulang"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.6"/><path d="M20 5v5h-5"/></svg></div>
+      </div>
+      <div class="body"><div class="scroll"><div class="pad" style="gap:11px">
+        <div class="seg-pill">
+          <div class="seg-btn"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>Ajukan Janji</div>
+          <div class="seg-btn on"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M8 6h13M8 12h13M8 18h13M3 6h.01M3 12h.01M3 18h.01"/></svg>Janji Saya (3)</div>
+        </div>
+
+        <div class="acard st-hadir">
+          <div class="appt-top">
+            <div class="avatar av-hadir">AA</div>
+            <div class="appt-vsep"></div>
+            <div class="appt-info">
+              <div class="appt-head">
+                <div class="staff-nm">Abdul Aziz, S.Pd.</div>
+                <span class="badge b-hadir">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>
+                  Diterima
+                </span>
+              </div>
+              <div class="meta-line">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+                Sekretaris Desa
+              </div>
+              <div class="meta-line">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+                Sen, 08 Des 2026 · 10:30
+              </div>
+            </div>
+          </div>
+          <div class="appt-note ok">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;margin-top:2px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <div><b>Catatan Petugas</b>Silakan datang jam 10.30, bawa sertifikat asli dan fotokopi KTP.</div>
+          </div>
+        </div>
+
+        <div class="acard st-izin">
+          <div class="appt-top">
+            <div class="avatar av-hadir">SA</div>
+            <div class="appt-vsep"></div>
+            <div class="appt-info">
+              <div class="appt-head">
+                <div class="staff-nm">Siti Aminah, S.AP.</div>
+                <span class="badge b-izin">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 1.8"/></svg>
+                  Menunggu
+                </span>
+              </div>
+              <div class="meta-line">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+                Kaur Keuangan
+              </div>
+              <div class="meta-line">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+                Rab, 09 Des 2026 · 09:20
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="acard st-tidak">
+          <div class="appt-top">
+            <div class="avatar av-dinas">BS</div>
+            <div class="appt-vsep"></div>
+            <div class="appt-info">
+              <div class="appt-head">
+                <div class="staff-nm">Budi Santoso</div>
+                <span class="badge b-tidak">
+                  <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M15 9l-6 6M9 9l6 6"/></svg>
+                  Ditolak
+                </span>
+              </div>
+              <div class="meta-line">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.4"/><path d="M5 20a7 7 0 0 1 14 0"/></svg>
+                Kaur Umum
+              </div>
+              <div class="meta-line">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+                Sel, 09 Des 2026 · 11:00
+              </div>
+            </div>
+          </div>
+          <div class="appt-note bad">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;margin-top:2px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <div><b>Catatan Petugas</b>Sedang tugas luar desa, silakan ajukan ulang hari Kamis.</div>
+          </div>
+        </div>
+
+      </div></div></div>
+      <nav class="nav">
+        <a><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 21h18"/><path d="M5 21V10l7-5 7 5v11"/><path d="M9.5 21v-5h5v5"/></svg><span>Beranda</span></a>
+        <a class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span>Janji Temu</span></a>
+        <a><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r="1.1" fill="currentColor" stroke="none"/></svg><span>Info</span></a>
+      </nav>
+      <div class="home"><i></i></div>
+    </div></div>
+    <p class="note">Selaras persis dengan contoh Janji Temu: header lembut, segmented pill hijau, kartu beraksen garis kiri + pemisah vertikal + kotak Catatan Petugas.</p>
+  </div>
+
+  <!-- 6. PRESENSI PETUGAS -->
+  <div class="slot">
+    <p class="cap"><b>6. Presensi Petugas</b><span>Tab Presensi</span></p>
+    <div class="ph"><div class="scr">
+      <div class="sb on-white"><span>07:42</span><span class="r">
+        <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="2.5" height="11" rx="1"/></svg>
+        <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 4.2A10 10 0 0 1 14 4.2M3.4 6.8a6.6 6.6 0 0 1 8.2 0"/><circle cx="7.5" cy="9.4" r="1.1" fill="currentColor" stroke="none"/></svg>
+        <svg width="22" height="11" viewBox="0 0 22 11" fill="none" stroke="currentColor"><rect x=".6" y=".6" width="18" height="9.8" rx="2.6"/><rect x="2.2" y="2.2" width="13" height="6.6" rx="1.6" fill="currentColor"/><path d="M20.4 4v3" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </span></div>
+      <div class="bar"><div class="t" style="padding-left:12px">Presensi</div>
+        <div class="ib" title="Diagnostik &amp; Privasi"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v6c0 4.2-3 7.4-7.5 9-4.5-1.6-7.5-4.8-7.5-9V6L12 3Z"/><path d="M9 12.2l2 2 4-4.2"/></svg></div>
+        <div class="ib" title="Pengaturan Server"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 7 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 2.6 15a1.7 1.7 0 0 0-1.2-1.5H1.3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 3 8"/></svg></div>
+      </div>
+      <div class="body"><div class="scroll"><div class="pad" style="gap:11px">
+        <div class="acard st-hadir" style="padding:13px 14px 13px 16px">
+          <div class="row">
+            <div class="avatar av-hadir" style="width:46px;height:46px;font-size:15px">AA</div>
+            <div style="flex:1">
+              <div style="font-size:16px;font-weight:700;letter-spacing:-.2px">Abdul Aziz, S.Pd.</div>
+              <div class="tiny">Sekretaris Desa</div>
+            </div>
+          </div>
+          <div class="divider" style="margin:11px 0"></div>
+          <div class="row between">
+            <span class="badge b-hadir" style="height:28px;padding:0 12px;font-size:12.5px"><span class="bdot"></span>Ada di Balai Desa</span>
+            <span class="tiny">Diperbarui 07:42</span>
+          </div>
+        </div>
+        <div class="banner bn-ok">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#123F2C" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <div style="flex:1"><b>Anda terdeteksi di area Balai Desa</b>Sumber: Wi-Fi balai desa</div>
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#123F2C" stroke-width="2" stroke-linecap="round" style="flex:0 0 auto"><path d="M20 11a8 8 0 1 0-2.3 5.6"/><path d="M20 5v5h-5"/></svg>
+        </div>
+        <div class="sensor-strip">
+          <span class="chipx ok">GPS: Siap</span>
+          <span class="tiny">·</span>
+          <span class="chipx ok">Wi-Fi: Cocok</span>
+          <span class="tiny">·</span>
+          <span class="chipx">BLE: Off</span>
+          <span class="tiny" style="margin-left:auto;font-weight:700;color:var(--green-dark)">Detail &rsaquo;</span>
+        </div>
+        <div class="btn">
+          <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12v7a1 1 0 0 1-1 1H6a1 1 0 0 1-1-1v-7"/><path d="M12 3v12"/><path d="M8 7l4-4 4 4"/></svg>
+          Check-in: Ada di Balai Desa
+        </div>
+        <div class="tiny" style="font-weight:700;letter-spacing:.05em;text-transform:uppercase;margin-top:2px">Atau pilih status lain</div>
+        <div class="grid2">
+          <div class="qa"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#8A6100" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M3 8h13a3 3 0 0 1 0 6h-2"/><path d="M3 8v6M3 8V5h9"/><circle cx="17.5" cy="16.5" r="2.5"/><path d="M3 16h3"/></svg>Dinas Luar<small>Tugas di luar</small></div>
+          <div class="qa"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#1D4E89" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/><path d="M9 15h6"/></svg>Izin<small>Berhalangan</small></div>
+          <div class="qa"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#5C3D8F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s-7-4.6-7-10.5A4.5 4.5 0 0 1 12 7a4.5 4.5 0 0 1 7 3.5C19 16.4 12 21 12 21Z"/></svg>Sakit<small>Istirahat sakit</small></div>
+          <div class="qa"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#A2331F" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M6 6l12 12M18 6 6 18"/></svg>Tidak Ada<small>Sudah pulang</small></div>
+        </div>
+        <div class="banner bn-warn">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#6B4A00" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto"><path d="M12 4 3 20h18L12 4Z"/><path d="M12 10.5v4.5"/><circle cx="12" cy="17.4" r="1" fill="#6B4A00" stroke="none"/></svg>
+          <div style="flex:1"><b>2 presensi menunggu dikirim</b>Jaringan putus. Tersimpan aman di HP.</div>
+          <span class="chip on">Kirim</span>
+        </div>
+      </div></div></div>
+      <nav class="nav">
+        <a class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Presensi</span></a>
+        <a><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span class="pill">1</span><span>Jadwal</span></a>
+        <a><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.1"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.4"/><path d="M15.5 20a5.5 5.5 0 0 1 6-4.4"/></svg><span>Tim</span></a>
+        <a><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span>Akun</span></a>
+      </nav>
+      <div class="home"><i></i></div>
+    </div></div>
+    <p class="note">Kartu profil petugas selaras gaya garis aksen kiri; quick action 2x2 memakai warna semantik konsisten.</p>
+  </div>
+
+  <!-- 7. JADWAL PETUGAS -->
+  <div class="slot">
+    <p class="cap"><b>7. Jadwal Janji</b><span>Tab Jadwal + modal catatan</span></p>
+    <div class="ph"><div class="scr">
+      <div class="sb"><span>07:42</span><span class="r">
+        <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="2.5" height="11" rx="1"/></svg>
+        <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 4.2A10 10 0 0 1 14 4.2M3.4 6.8a6.6 6.6 0 0 1 8.2 0"/><circle cx="7.5" cy="9.4" r="1.1" fill="currentColor" stroke="none"/></svg>
+        <svg width="22" height="11" viewBox="0 0 22 11" fill="none" stroke="currentColor"><rect x=".6" y=".6" width="18" height="9.8" rx="2.6"/><rect x="2.2" y="2.2" width="13" height="6.6" rx="1.6" fill="currentColor"/><path d="M20.4 4v3" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </span></div>
+      <div class="page-hdr">
+        <div class="hdr-ic"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg></div>
+        <div style="flex:1">
+          <div class="hdr-title">Jadwal Janji</div>
+          <div class="hdr-sub">Permintaan janji temu untuk Anda</div>
+        </div>
+        <div class="ib"><svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 11a8 8 0 1 0-2.3 5.6"/><path d="M20 5v5h-5"/></svg></div>
+      </div>
+      <div class="body"><div class="scroll"><div class="pad" style="gap:11px">
+        <div class="chips"><span class="chip on">Semua (2)</span><span class="chip">Menunggu (1)</span><span class="chip">Diterima (1)</span><span class="chip">Ditolak (0)</span></div>
+
+        <div class="acard st-izin">
+          <div class="appt-head">
+            <div style="font-size:15px;font-weight:700">Rina Wati</div>
+            <span class="badge b-izin">Menunggu</span>
+          </div>
+          <div class="meta-line" style="margin-top:4px">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+            Sen, 08 Des 2026 · 10:30
+          </div>
+          <div class="divider" style="margin:9px 0"></div>
+          <div class="tiny" style="color:var(--ink)">Legalisasi surat tanah untuk pengajuan kredit usaha.</div>
+          <div class="row" style="gap:10px;margin-top:10px">
+            <div class="btn sec sm" style="flex:1;color:var(--red);border-color:#F2CFC6">Tolak</div>
+            <div class="btn sm" style="flex:1">Terima</div>
+          </div>
+        </div>
+
+        <div class="acard st-hadir">
+          <div class="appt-head">
+            <div style="font-size:15px;font-weight:700">Joko Susilo</div>
+            <span class="badge b-hadir">Diterima</span>
+          </div>
+          <div class="meta-line" style="margin-top:4px">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg>
+            Sel, 09 Des 2026 · 09:30
+          </div>
+          <div class="appt-note ok" style="margin-top:9px">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex:0 0 auto;margin-top:2px"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <div><b>Catatan Anda</b>Bawa KTP dan SPPT PBB terakhir.</div>
+          </div>
+        </div>
+      </div></div>
+      <div class="scrim">
+        <div class="sheet">
+          <div class="grab"></div>
+          <div style="font-size:16px;font-weight:700;margin-bottom:3px">Terima janji Rina Wati?</div>
+          <div class="tiny" style="margin-bottom:12px">Sen, 08 Des 2026 · 10:30</div>
+          <div class="field"><label>Catatan untuk warga (opsional)</label><div class="inp ta" style="min-height:66px">Silakan datang jam 10.30, bawa sertifikat asli dan fotokopi KTP.</div></div>
+          <div class="row" style="gap:10px;margin-top:14px">
+            <div class="btn sec sm" style="flex:1">Batal</div>
+            <div class="btn sm" style="flex:1">Konfirmasi Terima</div>
+          </div>
+        </div>
+      </div>
+      </div>
+      <nav class="nav">
+        <a><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Presensi</span></a>
+        <a class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span class="pill">1</span><span>Jadwal</span></a>
+        <a><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.1"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.4"/><path d="M15.5 20a5.5 5.5 0 0 1 6-4.4"/></svg><span>Tim</span></a>
+        <a><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span>Akun</span></a>
+      </nav>
+      <div class="home"><i></i></div>
+    </div></div>
+    <p class="note">Jadwal Janji petugas diselaraskan gayanya dengan Janji Temu warga (aksen garis kiri, ikon kalender, kotak catatan, modal scrim).</p>
+  </div>
+
+  <!-- 8. AKUN & INFO -->
+  <div class="slot">
+    <p class="cap"><b>8. Akun / Info</b><span>Tab Akun (Petugas) / Info (Warga)</span></p>
+    <div class="ph"><div class="scr">
+      <div class="sb on-white"><span>07:42</span><span class="r">
+        <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="2.5" height="11" rx="1"/></svg>
+        <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 4.2A10 10 0 0 1 14 4.2M3.4 6.8a6.6 6.6 0 0 1 8.2 0"/><circle cx="7.5" cy="9.4" r="1.1" fill="currentColor" stroke="none"/></svg>
+        <svg width="22" height="11" viewBox="0 0 22 11" fill="none" stroke="currentColor"><rect x=".6" y=".6" width="18" height="9.8" rx="2.6"/><rect x="2.2" y="2.2" width="13" height="6.6" rx="1.6" fill="currentColor"/><path d="M20.4 4v3" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </span></div>
+      <div class="bar"><div class="t" style="padding-left:12px">Akun &amp; Layanan</div><div class="ib"></div></div>
+      <div class="body"><div class="scroll"><div class="pad" style="gap:12px">
+        <div class="card" style="padding:14px">
+          <div class="row">
+            <div class="avatar av-hadir" style="width:48px;height:48px;font-size:16px">AA</div>
+            <div style="flex:1">
+              <div style="font-size:16px;font-weight:700">Abdul Aziz, S.Pd.</div>
+              <div class="tiny">Sekretaris Desa · @abdul</div>
+            </div>
+          </div>
+        </div>
+        <div class="card" style="padding:13px 14px">
+          <h3 class="sec" style="margin-bottom:8px">Jam Layanan Balai Desa</h3>
+          <div class="kv"><span>Senin - Jumat</span><b>07:30 - 16:00 WIB</b></div>
+          <div class="kv"><span>Toleransi sistem</span><b>30 menit</b></div>
+        </div>
+        <div class="card" style="overflow:hidden">
+          <div class="menu-row">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#1F6B4A" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3l7.5 3v6c0 4.2-3 7.4-7.5 9-4.5-1.6-7.5-4.8-7.5-9V6L12 3Z"/><path d="M9 12.2l2 2 4-4.2"/></svg>
+            <div style="flex:1"><div style="font-size:14.5px;font-weight:700">Diagnostik &amp; Bukti Privasi</div><div class="tiny">Sensor lokal dan payload tanpa koordinat</div></div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#56625B" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+          </div>
+          <div class="divider"></div>
+          <div class="menu-row">
+            <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="#1D4E89" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3.2"/><path d="M19.4 15a1.7 1.7 0 0 0 .34 1.87l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.7 1.7 0 0 0-2.9 1.2V21a2 2 0 1 1-4 0v-.09A1.7 1.7 0 0 0 7 19.4a1.7 1.7 0 0 0-1.87.34l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.7 1.7 0 0 0 2.6 15a1.7 1.7 0 0 0-1.2-1.5H1.3a2 2 0 1 1 0-4h.09A1.7 1.7 0 0 0 3 8"/></svg>
+            <div style="flex:1"><div style="font-size:14.5px;font-weight:700">Pengaturan Server (Demo)</div><div class="tiny">Online (PA) · Salim653.pythonanywhere.com</div></div>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#56625B" stroke-width="2.2" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>
+          </div>
+        </div>
+        <div class="btn sec" style="color:var(--red);border-color:#F2CFC6">Keluar &amp; Ganti Peran</div>
+      </div></div></div>
+      <nav class="nav">
+        <a><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-5.4 7-11a7 7 0 1 0-14 0c0 5.6 7 11 7 11Z"/><circle cx="12" cy="10" r="2.5"/></svg><span>Presensi</span></a>
+        <a><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="16" rx="2.5"/><path d="M8 3v4M16 3v4M3 10h18"/></svg><span class="pill">1</span><span>Jadwal</span></a>
+        <a><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="8" r="3.1"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><circle cx="17.5" cy="9" r="2.4"/><path d="M15.5 20a5.5 5.5 0 0 1 6-4.4"/></svg><span>Tim</span></a>
+        <a class="on"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="3.6"/><path d="M4.5 20a7.5 7.5 0 0 1 15 0"/></svg><span>Akun</span></a>
+      </nav>
+      <div class="home"><i></i></div>
+    </div></div>
+    <p class="note">Pintu masuk ke Diagnostik, Pengaturan Server, Jam Layanan, dan Keluar/Ganti Peran.</p>
+  </div>
+
+  <!-- 9. DIAGNOSTIK -->
+  <div class="slot">
+    <p class="cap"><b>9. Diagnostik &amp; Privasi</b><span>Hanya dari Akun / Info / ikon Bar</span></p>
+    <div class="ph"><div class="scr">
+      <div class="sb on-dark"><span>07:42</span><span class="r">
+        <svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="4.5" y="5" width="3" height="6" rx="1"/><rect x="9" y="2.5" width="3" height="8.5" rx="1"/><rect x="13.5" y="0" width="2.5" height="11" rx="1"/></svg>
+        <svg width="15" height="11" viewBox="0 0 15 11" fill="none" stroke="currentColor" stroke-width="1.5"><path d="M1 4.2A10 10 0 0 1 14 4.2M3.4 6.8a6.6 6.6 0 0 1 8.2 0"/><circle cx="7.5" cy="9.4" r="1.1" fill="currentColor" stroke="none"/></svg>
+        <svg width="22" height="11" viewBox="0 0 22 11" fill="none" stroke="currentColor"><rect x=".6" y=".6" width="18" height="9.8" rx="2.6"/><rect x="2.2" y="2.2" width="13" height="6.6" rx="1.6" fill="currentColor"/><path d="M20.4 4v3" stroke-width="1.6" stroke-linecap="round"/></svg>
+      </span></div>
+      <div class="bar dark"><div class="ib"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></div><div class="t" style="color:#fff">Diagnostik Demo</div><div class="ib"></div></div>
+      <div class="body"><div class="scroll"><div class="pad" style="gap:11px">
+        <div class="card pad" style="gap:9px">
+          <h3 class="sec">Alamat Server</h3>
+          <div class="inp"><span class="val" style="font-size:13px">https://Salim653.pythonanywhere.com</span></div>
+          <div class="row" style="gap:6px;flex-wrap:wrap">
+            <span class="chip on">Online (PA)</span>
+            <span class="chip">Emulator</span>
+            <span class="chip">Wi-Fi LAN</span>
+          </div>
+          <div class="btn sec sm">Simpan &amp; Uji Koneksi</div>
+          <div class="tiny" style="color:var(--green-dark);font-weight:700">Terhubung · 0,42 dtk · server 07:42:10</div>
+        </div>
+        <div class="card pad" style="gap:6px">
+          <h3 class="sec">Sensor Lokal (Hanya Petugas)</h3>
+          <div class="kv"><span>Jarak Haversine</span><b>18 m dari pusat balai</b></div>
+          <div class="kv"><span>Akurasi GPS</span><b>5 m (batas &le; 75 m)</b></div>
+          <div class="kv"><span>Wi-Fi terhubung</span><b>BSSID cocok balai</b></div>
+          <div class="kv"><span>Beacon BLE</span><b>Belum aktif</b></div>
+          <div class="kv"><span>Mock GPS</span><b>Tidak terdeteksi</b></div>
+        </div>
+        <div class="card pad" style="gap:9px">
+          <h3 class="sec">Inspektur Privasi - Body JSON</h3>
+          <div class="tiny">Header: <code>Authorization: Bearer &lt;token&gt;</code></div>
+          <div class="json">{<span class="k">"nama"</span>: <span class="s">"Abdul Aziz, S.Pd."</span>,
+ <span class="k">"status"</span>: <span class="s">"hadir"</span>,
+ <span class="k">"sumber"</span>: <span class="s">"wifi_lokal"</span>,
+ <span class="k">"waktu_kejadian"</span>: <span class="s">"2026-12-03T07:42:10+07:00"</span>}</div>
+          <div class="chk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Tanpa latitude / longitude</div>
+          <div class="chk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Tanpa BSSID Wi-Fi</div>
+          <div class="chk"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>Tanpa UUID BLE</div>
+        </div>
+      </div></div></div>
+      <div class="home"><i></i></div>
+    </div></div>
+    <p class="note">Khusus untuk pembuktian demo di hadapan penguji.</p>
+  </div>
+
+</div>
+</body>
+</html>

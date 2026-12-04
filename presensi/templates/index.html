@@ -1,0 +1,123 @@
+{% extends "base.html" %}
+{% from "_kartu.html" import kartu_petugas, inisial, kunci %}
+{% block isi %}
+
+<section class="hero-mod">
+  <div class="hero-top">
+    <span class="hero-brand">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>
+      </svg>
+      Status perangkat desa
+    </span>
+    <span class="live-pill"><span class="dot" aria-hidden="true"></span>Live</span>
+  </div>
+  <div class="hero-mid">
+    <div class="hero-ratio">
+      <p class="hero-num" id="ringkasan-angka">{{ ringkasan.hadir }}/{{ ringkasan.total }}</p>
+      <p class="hero-lbl">petugas hadir</p>
+    </div>
+    <div class="hero-vis">
+      <div class="people-row" id="people-row">
+        {% for p in petugas %}
+        <span class="pico av-{{ kunci(status.get(p.nama)) }}">{{ inisial(p.nama) }}</span>
+        {% endfor %}
+      </div>
+      <p class="tiny" id="ringkasan-utama">{{ ringkasan.hadir }} dari {{ ringkasan.total }} perangkat desa ada di balai desa.</p>
+      <p class="tiny" style="margin:0;">Perhitungan jarak, akurasi GPS, dan kecocokan Wi-Fi dilakukan di HP petugas sebelum status dikirim.</p>
+    </div>
+  </div>
+  <div class="hero-foot">
+    <span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg>
+      <b id="jam-live">--:--:--</b>
+    </span>
+    <span class="fsep" aria-hidden="true"></span>
+    <span id="ringkasan-sync">Pembaruan otomatis setiap 4 detik</span>
+  </div>
+</section>
+
+<div class="chips" id="ringkasan-pills" role="group" aria-label="Saring berdasarkan status">
+  {% for item in [('semua','Semua',ringkasan.total),('hadir','Hadir',ringkasan.hadir),('dinas','Dinas luar',ringkasan.dinas_luar),
+                  ('izin','Izin',ringkasan.izin),('sakit','Sakit',ringkasan.sakit),('tidak','Tidak ada',ringkasan.tidak),
+                  ('kosong','Belum ada data',ringkasan.belum)] %}
+  <button type="button" class="chip{{ ' on' if loop.index0 == 0 else '' }}" data-filter="{{ item[0] }}">
+    {{ item[1] }} <b>{{ item[2] }}</b>
+  </button>
+  {% endfor %}
+</div>
+
+<div class="list" id="daftar-petugas">
+  {% for p in petugas %}
+    {{ kartu_petugas(p, status.get(p.nama)) }}
+  {% else %}
+    <p class="empty">Belum ada perangkat desa terdaftar.</p>
+  {% endfor %}
+</div>
+
+<section class="card">
+  <details>
+    <summary>Inspektur Privasi: payload terakhir yang diterima server</summary>
+    <p class="tiny" style="margin:8px 0 0;">
+      Data yang benar-benar masuk ke <span class="kotak-kode">POST /api/status</span>. Tidak ada field
+      <span class="kotak-kode">latitude</span>, <span class="kotak-kode">longitude</span>,
+      <span class="kotak-kode">BSSID</span>, atau <span class="kotak-kode">SSID</span>.
+    </p>
+    <pre class="kode-blok" id="privacy-payload">{% if last_payload %}{{ last_payload }}{% else %}(Belum ada pengiriman API){% endif %}</pre>
+  </details>
+</section>
+
+<script src="{{ url_for('static', filename='status-list.js') }}"></script>
+<script>
+(function () {
+  var PS = window.PresensiStatus;
+  var list = document.getElementById('daftar-petugas');
+  var pills = document.getElementById('ringkasan-pills');
+  var angka = document.getElementById('ringkasan-angka');
+  var utama = document.getElementById('ringkasan-utama');
+  var sync = document.getElementById('ringkasan-sync');
+  var people = document.getElementById('people-row');
+  var jam = document.getElementById('jam-live');
+  var payload = document.getElementById('privacy-payload');
+  var saring = 'semua';
+
+  function clock() {
+    jam.textContent = new Date().toLocaleTimeString('id-ID', { hour12: false });
+  }
+  clock();
+  setInterval(clock, 1000);
+
+  pills.addEventListener('click', function (e) {
+    var chip = e.target.closest('.chip');
+    if (!chip) return;
+    saring = chip.getAttribute('data-filter');
+    Array.prototype.forEach.call(pills.querySelectorAll('.chip'), function (c) {
+      c.classList.toggle('on', c === chip);
+    });
+    fetch('{{ url_for("api_status_daftar") }}', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { PS.renderList(list, d, saring); });
+  });
+
+  function render(d) {
+    var r = d.ringkasan || {};
+    angka.textContent = (r.hadir || 0) + '/' + (r.total || 0);
+    utama.textContent = (r.hadir || 0) + ' dari ' + (r.total || 0) + ' perangkat desa ada di balai desa.';
+    PS.renderChips(pills, r, saring);
+    PS.renderPeople(people, d);
+    PS.renderList(list, d, saring);
+    if (d.last_payload) payload.textContent = d.last_payload;
+    sync.textContent = 'Sinkron otomatis tiap 4 detik';
+  }
+
+  setInterval(function () {
+    fetch('{{ url_for("api_status_daftar") }}', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d) render(d); })
+      .catch(function () { sync.textContent = 'Menunggu koneksi ke server lokal'; });
+  }, 4000);
+})();
+</script>
+{% endblock %}

@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% from "_kartu.html" import kartu_petugas, inisial, kunci %}
+{% block isi %}
+
+<div class="page-hdr">
+  <span class="hdr-ic" aria-hidden="true">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" stroke-linejoin="round">
+      <circle cx="9" cy="8" r="3.2"/><path d="M3.5 19c0-3 2.5-4.8 5.5-4.8S14.5 16 14.5 19"/>
+      <path d="M16 8.2a3 3 0 0 1 0 5.6"/><path d="M17.5 14.4c2 .6 3.2 2.3 3.2 4.6"/>
+    </svg>
+  </span>
+  <div>
+    <div class="hdr-title">Cek sebelum berangkat</div>
+    <div class="hdr-sub">Halaman baca saja untuk warga, tanpa login</div>
+  </div>
+</div>
+
+<section class="hero-mod">
+  <div class="hero-top">
+    <span class="hero-brand">
+      <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9"
+           stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M3 10.5 12 3l9 7.5"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5h4v5"/>
+      </svg>
+      Siapa yang ada di balai
+    </span>
+    <span class="live-pill"><span class="dot" aria-hidden="true"></span>Live</span>
+  </div>
+  <div class="hero-mid">
+    <div class="hero-ratio">
+      <p class="hero-num" id="warga-angka">{{ ringkasan.hadir }}/{{ ringkasan.total }}</p>
+      <p class="hero-lbl">petugas hadir</p>
+    </div>
+    <div class="hero-vis">
+      <div class="people-row" id="warga-people">
+        {% for p in petugas %}
+        <span class="pico av-{{ kunci(status.get(p.nama)) }}">{{ inisial(p.nama) }}</span>
+        {% endfor %}
+      </div>
+      <p class="tiny" id="warga-ringkasan">{{ ringkasan.hadir }} dari {{ ringkasan.total }} perangkat desa bisa ditemui hari ini.</p>
+    </div>
+  </div>
+  <div class="hero-foot">
+    <span>
+      <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7.5V12l3 2"/></svg>
+      <b id="warga-jam">{{ waktu_server|jam }}</b>
+    </span>
+    <span class="fsep" aria-hidden="true"></span>
+    <span id="warga-sync">Pembaruan otomatis setiap 4 detik</span>
+  </div>
+</section>
+
+<div class="chips" id="warga-pills" role="group" aria-label="Saring berdasarkan status">
+  {% for item in [('semua','Semua',ringkasan.total),('hadir','Hadir',ringkasan.hadir),('dinas','Dinas luar',ringkasan.dinas_luar),
+                  ('izin','Izin',ringkasan.izin),('sakit','Sakit',ringkasan.sakit),('tidak','Tidak ada',ringkasan.tidak),
+                  ('kosong','Belum ada data',ringkasan.belum)] %}
+  <button type="button" class="chip{{ ' on' if loop.index0 == 0 else '' }}" data-filter="{{ item[0] }}">
+    {{ item[1] }} <b>{{ item[2] }}</b>
+  </button>
+  {% endfor %}
+</div>
+
+<div class="list" id="daftar-petugas">
+  {% for p in petugas %}
+    {{ kartu_petugas(p, status.get(p.nama)) }}
+  {% else %}
+    <p class="empty">Belum ada perangkat desa terdaftar.</p>
+  {% endfor %}
+</div>
+
+<section class="card">
+  <div class="row" style="display:flex;align-items:center;gap:12px;justify-content:space-between;">
+    <div style="min-width:0;">
+      <h2 style="margin:0 0 3px;">Perlu datang ke balai?</h2>
+      <p class="tiny" style="margin:0;">Buat janji agar perangkat menyiapkan berkas dan Anda tidak menunggu lama.</p>
+    </div>
+    <a class="tombol sm nowrap" href="{{ url_for('warga_janji') }}">
+      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+           stroke-linecap="round" aria-hidden="true"><rect x="3.5" y="5" width="17" height="15.5" rx="3"/>
+        <path d="M3.5 10h17"/><path d="M12 13v4"/><path d="M10 15h4"/></svg>
+      Buat Janji
+    </a>
+  </div>
+</section>
+
+<script src="{{ url_for('static', filename='status-list.js') }}"></script>
+<script>
+(function () {
+  var PS = window.PresensiStatus;
+  var list = document.getElementById('daftar-petugas');
+  var pills = document.getElementById('warga-pills');
+  var angka = document.getElementById('warga-angka');
+  var utama = document.getElementById('warga-ringkasan');
+  var sync = document.getElementById('warga-sync');
+  var people = document.getElementById('warga-people');
+  var jam = document.getElementById('warga-jam');
+  var saring = 'semua';
+
+  setInterval(function () {
+    jam.textContent = new Date().toLocaleTimeString('id-ID', { hour12: false });
+  }, 1000);
+
+  pills.addEventListener('click', function (e) {
+    var chip = e.target.closest('.chip');
+    if (!chip) return;
+    saring = chip.getAttribute('data-filter');
+    Array.prototype.forEach.call(pills.querySelectorAll('.chip'), function (c) {
+      c.classList.toggle('on', c === chip);
+    });
+    fetch('{{ url_for("api_status_daftar") }}', { cache: 'no-store' })
+      .then(function (r) { return r.json(); })
+      .then(function (d) { if (d) render(d); });
+  });
+
+  function render(d) {
+    var r = d.ringkasan || {};
+    angka.textContent = (r.hadir || 0) + '/' + (r.total || 0);
+    utama.textContent = (r.hadir || 0) + ' dari ' + (r.total || 0) + ' perangkat desa bisa ditemui hari ini.';
+    PS.renderChips(pills, r, saring);
+    PS.renderPeople(people, d);
+    PS.renderList(list, d, saring);
+    sync.textContent = 'Sinkron otomatis tiap 4 detik';
+  }
+
+  setInterval(function () {
+    fetch('{{ url_for("api_status_daftar") }}', { cache: 'no-store' })
+      .then(function (r) { return r.ok ? r.json() : null; })
+      .then(function (d) { if (d) render(d); })
+      .catch(function () { sync.textContent = 'Koneksi terputus, mencoba ulang otomatis'; });
+  }, 4000);
+})();
+</script>
+{% endblock %}

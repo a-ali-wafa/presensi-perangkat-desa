@@ -1,0 +1,14 @@
+__pycache__/
+*.py[cod]
+
+# basis data demo: berisi secret_key sesi dan token Bearer yang benar-benar dipakai
+presensi/presensi.db
+
+# hasil build Android (APK final tetap diikutkan)
+presensi-android/build/*
+!presensi-android/build/PresensiDesa.apk
+
+# catatan audit internal, bukan bagian dari produk
+presensi/anti-slop/
+
+*.log

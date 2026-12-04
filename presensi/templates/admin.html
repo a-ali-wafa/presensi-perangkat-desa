@@ -1,0 +1,187 @@
+{% extends "base.html" %}
+{% block kelas_badan %}wide{% endblock %}
+{% block judul %}Admin: Presensi Perangkat Desa{% endblock %}
+{% block isi %}
+
+<div class="full" style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;">
+  <div>
+    <h1>Panel admin</h1>
+    <p class="lead" style="margin-top:4px;">
+      Geofence, BSSID, jam kerja, daftar perangkat, dan kontrol demo. Alamat LAN:
+      <span class="kotak-kode">http://{{ ip }}:5000</span>
+    </p>
+  </div>
+  <div class="baris-tombol">
+    <a class="tombol secondary sm" href="{{ url_for('index') }}">Lihat beranda</a>
+    <form method="post" action="{{ url_for('admin_logout') }}">
+      <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+      <button type="submit" class="secondary sm">Keluar admin</button>
+    </form>
+  </div>
+</div>
+
+{% if pesan %}<p class="pesan-ok full" role="status">{{ pesan }}</p>{% endif %}
+{% if galat %}<p class="pesan-eror full" role="alert">{{ galat }}</p>{% endif %}
+
+<section class="card full">
+  <h3 class="sec" style="margin-bottom:10px;">Kontrol demo kelas</h3>
+  <form method="post" action="{{ url_for('admin_demo') }}" class="baris-tombol">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <button type="submit" name="aksi" value="seed">Isi contoh 5 status</button>
+    <button type="submit" name="aksi" value="expire" class="secondary">Simulasi kedaluwarsa</button>
+    <button type="submit" name="aksi" value="reset" class="danger">Reset semua status</button>
+    {% if apk_available %}
+    <a class="tombol secondary" href="{{ url_for('download_apk') }}">Unduh PresensiDesa.apk</a>
+    {% endif %}
+  </form>
+  <div class="sensor-strip" style="margin-top:12px;">
+    <span class="chipx">Radius <b>{{ config.office_radius_m }} m</b></span>
+    <span class="chipx">Akurasi maks <b>75 m</b></span>
+    <span class="chipx">Jam <b>{{ config.jam_buka }}-{{ config.jam_tutup }}</b> (toleransi {{ config.toleransi_menit }} mnt)</span>
+    <span class="chipx {{ 'ok' if config.abaikan_jam_kerja == '1' else '' }}">
+      {{ 'Mode demo 24 jam aktif' if config.abaikan_jam_kerja == '1' else 'Batas jam kerja ditegakkan' }}</span>
+    <span class="chipx {{ 'ok' if config.office_bssid else 'warn' }}">
+      {{ 'BSSID terisi' if config.office_bssid else 'BSSID kosong: deteksi Wi-Fi tidak akan cocok' }}</span>
+  </div>
+</section>
+
+<section class="card">
+  <h3 class="sec" style="margin-bottom:10px;">Konfigurasi lokasi &amp; jam kerja</h3>
+  <p class="tiny" style="margin:0 0 10px;">Koordinat dan BSSID diunduh ke HP saat terhubung; perhitungan jarak dilakukan di HP.</p>
+  <form method="post" action="{{ url_for('admin_konfigurasi') }}" class="stack">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <div class="grid-2">
+      <div class="field"><label for="office_lat">Latitude balai</label>
+        <input id="office_lat" name="office_lat" type="number" step="any" value="{{ config.office_lat }}" required></div>
+      <div class="field"><label for="office_lon">Longitude balai</label>
+        <input id="office_lon" name="office_lon" type="number" step="any" value="{{ config.office_lon }}" required></div>
+    </div>
+    <div class="grid-2">
+      <div class="field"><label for="office_radius_m">Radius geofence (m)</label>
+        <input id="office_radius_m" name="office_radius_m" type="number" min="10" step="1" value="{{ config.office_radius_m }}" required></div>
+      <div class="field"><label for="office_ssid">SSID Wi-Fi (opsional)</label>
+        <input id="office_ssid" name="office_ssid" type="text" placeholder="BALAI-WIFI" value="{{ config.office_ssid }}"></div>
+    </div>
+    <div class="field"><label for="office_bssid">BSSID Wi-Fi balai (pisah koma)</label>
+      <input id="office_bssid" name="office_bssid" type="text" placeholder="aa:bb:cc:dd:ee:ff, 11:22:33:44:55:00" value="{{ config.office_bssid }}"></div>
+    <div class="field"><label for="office_ble_uuid">UUID beacon BLE (opsional)</label>
+      <input id="office_ble_uuid" name="office_ble_uuid" type="text" placeholder="0000ae10-0000-1000-8000-00805f9b34fb" value="{{ config.office_ble_uuid }}">
+      <span class="tiny">Sinyal cadangan. Beacon memakai UUID service, bukan nama SSID. Hanya status kecocokan yang dipakai; UUID dan MAC tidak dikirim ke server.</span>
+    </div>
+    <div class="grid-hours">
+      <div class="field"><label for="jam_buka">Jam buka</label><input id="jam_buka" name="jam_buka" type="text" value="{{ config.jam_buka }}" required></div>
+      <div class="field"><label for="jam_tutup">Jam tutup</label><input id="jam_tutup" name="jam_tutup" type="text" value="{{ config.jam_tutup }}" required></div>
+      <div class="field"><label for="toleransi_menit">Toleransi (mnt)</label>
+        <input id="toleransi_menit" name="toleransi_menit" type="number" min="0" max="180" value="{{ config.toleransi_menit }}" required></div>
+    </div>
+    <label class="check-row">
+      <input type="checkbox" name="abaikan_jam_kerja" value="1" {% if config.abaikan_jam_kerja == '1' %}checked{% endif %}>
+      Mode demo 24 jam (abaikan batas jam kerja saat presentasi)
+    </label>
+    <button type="submit">Simpan konfigurasi</button>
+  </form>
+</section>
+
+<section class="card">
+  <h3 class="sec" style="margin-bottom:10px;">Tambah petugas</h3>
+  <form method="post" action="{{ url_for('admin_tambah_petugas') }}" class="stack">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <div class="grid-2">
+      <div class="field"><label for="nama">Nama</label><input id="nama" name="nama" type="text" required maxlength="100"></div>
+      <div class="field"><label for="jabatan">Jabatan</label><input id="jabatan" name="jabatan" type="text" maxlength="100"></div>
+    </div>
+    <button type="submit">Tambah petugas</button>
+    <p class="tiny" style="margin:0;">Akun login dibuat otomatis dari kata pertama nama (tabrakan diberi akhiran angka) dengan sandi awal <span class="kotak-kode">desa1234</span>.</p>
+  </form>
+
+  <div class="divider" style="margin:18px 0;"></div>
+
+  <h3 class="sec" style="margin-bottom:10px;">Ganti PIN admin</h3>
+  <form method="post" action="{{ url_for('admin_ganti_pin') }}" class="stack">
+    <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+    <div class="field"><label for="pin_baru">PIN baru (min. 4 digit)</label>
+      <input id="pin_baru" name="pin_baru" type="password" inputmode="numeric" minlength="4" maxlength="12" required></div>
+    <button type="submit" class="secondary">Simpan PIN</button>
+    <p class="tiny" style="margin:0;">PIN demo awal 1234. Ganti sebelum demo di jaringan bersama.</p>
+  </form>
+</section>
+
+<section class="card full">
+  <h3 class="sec" style="margin-bottom:10px;">Petugas terdaftar ({{ ringkasan.hadir }}/{{ ringkasan.total }} hadir)</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Nama</th><th>Jabatan</th><th>Status terakhir</th><th>Berlaku s.d.</th><th>Aksi</th></tr></thead>
+      <tbody>
+      {% for p in petugas %}
+        {% set s = status.get(p.nama) %}
+        <tr>
+          <td><strong>{{ p.nama }}</strong></td>
+          <td class="muted">{{ p.jabatan }}</td>
+          <td>{% if not s %}<span class="lencana lencana-kosong">Belum ada data</span>{% else %}<span class="lencana {{ s.css_class }}">{{ s.label }}</span>{% endif %}</td>
+          <td class="muted">{% if s and s.berlaku_sampai %}{{ s.berlaku_sampai|jam }}{% else %}-{% endif %}</td>
+          <td>
+            <form method="post" action="{{ url_for('admin_hapus_petugas', nama=p.nama) }}">
+              <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+              <button type="submit" class="secondary sm">Nonaktifkan</button>
+            </form>
+          </td>
+        </tr>
+      {% else %}<tr><td colspan="5" class="muted">Belum ada petugas.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+<section class="card full">
+  <h3 class="sec" style="margin-bottom:10px;">Janji temu ({{ pending_janji }} menunggu)</h3>
+  <p class="tiny" style="margin:0 0 8px;">Kontak warga hanya terlihat oleh admin; halaman lacak publik tidak pernah mengirimnya.</p>
+  {% if janji %}
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr><th>Tanggal</th><th>Waktu</th><th>Warga</th><th>Kontak</th><th>Perangkat</th><th>Keperluan</th><th>Status</th></tr>
+      </thead>
+      <tbody>
+      {% for j in janji %}
+        <tr>
+          <td>{{ j.tanggal }}</td>
+          <td>{{ j.waktu }}</td>
+          <td><strong>{{ j.citizen_nama }}</strong></td>
+          <td>{{ j.citizen_contact }}</td>
+          <td class="muted">{{ j.staff_nama }}</td>
+          <td class="muted">{{ j.keperluan }}</td>
+          <td>
+            {% if j.status == 'pending' %}
+              <span class="lencana lencana-kosong">Menunggu</span>
+            {% elif j.status == 'accepted' %}
+              <span class="lencana lencana-hadir">Diterima</span>
+            {% else %}
+              <span class="lencana lencana-tidak">Ditolak</span>
+            {% endif %}
+            {% if j.catatan %}<div class="tiny">{{ j.catatan }}</div>{% endif %}
+          </td>
+        </tr>
+      {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+  <p class="empty" style="margin:0;">Belum ada janji temu yang masuk.</p>
+  {% endif %}
+</section>
+
+<section class="card full">
+  <h3 class="sec" style="margin-bottom:10px;">Riwayat perubahan status terbaru</h3>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Waktu server</th><th>Petugas</th><th>Status</th><th>Sumber</th></tr></thead>
+      <tbody>
+      {% for r in riwayat %}
+        {% set meta = status_meta.get(r.status, ('Tidak ada', 'lencana-tidak')) %}
+        <tr><td>{{ r.waktu|waktu }}</td><td>{{ r.nama }}</td><td><span class="lencana {{ meta[1] }}">{{ meta[0] }}</span></td><td>{{ r.sumber }}</td></tr>
+      {% else %}<tr><td colspan="4" class="muted">Belum ada perubahan status.</td></tr>{% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}

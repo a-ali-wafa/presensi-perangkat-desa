@@ -1,0 +1,65 @@
+{% extends "base.html" %}
+{% block judul %}Masuk Petugas: Presensi Perangkat Desa{% endblock %}
+{% block isi %}
+
+<div style="padding:22px 14px 4px;text-align:center;">
+  <div class="hdr-ic" style="margin:0 auto 10px;width:56px;height:56px;border-radius:18px;" aria-hidden="true">
+    <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3.2" y="5.5" width="17.6" height="13" rx="3"/><circle cx="9" cy="11" r="2.2"/>
+      <path d="M5.8 16.2c.6-1.6 1.9-2.4 3.2-2.4s2.6.8 3.2 2.4"/><path d="M15 10h3.2"/><path d="M15 13.2h3.2"/>
+    </svg>
+  </div>
+  <h1 style="font-size:20px;">Masuk petugas</h1>
+  <p class="tiny" style="margin:4px 0 0;">Pakai akun yang diberikan administrator. Identitas ini yang menempel pada status presensi.</p>
+</div>
+
+<form method="post" class="card stack" style="margin-top:4px;">
+  <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+  {% if error %}<p class="pesan-eror" role="alert">{{ error }}</p>{% endif %}
+
+  <div class="field">
+    <label for="username">Nama pengguna</label>
+    <input id="username" name="username" type="text" autocomplete="username"
+           required autofocus maxlength="80" placeholder="mis. budi">
+  </div>
+
+  <div class="field">
+    <label for="password">Kata sandi</label>
+    <div style="position:relative;">
+      <input id="password" name="password" type="password" autocomplete="current-password"
+             required placeholder="********" style="padding-right:52px;">
+      <button type="button" id="lihat" class="ghost" aria-label="Tampilkan kata sandi"
+              style="position:absolute;right:4px;top:50%;transform:translateY(-50%);width:42px;height:42px;
+                     min-height:0;border:0;background:transparent;box-shadow:none;color:var(--ink-soft);
+                     display:grid;place-items:center;">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M2.5 12S6 5.8 12 5.8 21.5 12 21.5 12 18 18.2 12 18.2 2.5 12 2.5 12z"/>
+          <circle cx="12" cy="12" r="2.8"/>
+        </svg>
+      </button>
+    </div>
+  </div>
+
+  <button type="submit" class="tombol" style="width:100%;">Masuk</button>
+  <p class="tiny" style="margin:0;text-align:center;">
+    Warga tidak perlu akun. <a href="{{ url_for('warga') }}">Lihat status perangkat desa</a>
+  </p>
+</form>
+
+<p class="tiny" style="text-align:center;margin:2px 0 0;">
+  <a href="{{ url_for('index') }}" style="color:var(--ink-soft);">Kembali ke beranda</a>
+</p>
+
+<script>
+  document.getElementById('lihat').addEventListener('click', function () {
+    var p = document.getElementById('password');
+    p.type = p.type === 'password' ? 'text' : 'password';
+    p.focus();
+  });
+  document.getElementById('password').addEventListener('keydown', function (e) {
+    if (e.key === 'Enter') e.currentTarget.form.submit();
+  });
+</script>
+{% endblock %}

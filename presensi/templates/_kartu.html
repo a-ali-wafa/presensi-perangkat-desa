@@ -1,0 +1,29 @@
+{% macro inisial(nama) %}{% set b = nama.replace('.', ' ').split(' ')|select('!=', '')|list %}{{ ((b[0][0:1] ~ (b[1][0:1] if b|length > 1 else ''))|upper) if b else '?' }}{% endmacro %}
+
+{% macro kunci(s) %}{{ s.css_class.split('-')[1] if s else 'kosong' }}{% endmacro %}
+
+{% macro sumber_teks(x) %}{% set peta = {'gps':'GPS','gps_lokal':'GPS','wifi':'Wi-Fi balai','wifi_lokal':'Wi-Fi balai','ble':'Beacon BLE','ble_lokal':'Beacon BLE','manual':'Input manual','manual_hp':'Input manual','gps_mock_terdeteksi':'GPS palsu ditolak','demo':'Contoh demo','seed':'Contoh demo'} %}{{ peta.get(x, x or 'tidak diketahui') }}{% endmacro %}
+
+{% macro kartu_petugas(p, s) %}
+{% set k = kunci(s) %}
+<article class="acard st-{{ k }}" data-status="{{ k }}">
+  <div class="staff-row">
+    <div class="avatar av-{{ k }}">{{ inisial(p.nama) }}</div>
+    <div class="staff-mid">
+      <div class="staff-nm">{{ p.nama }}</div>
+      <div class="meta-line">
+        {% if p.jabatan %}<span class="staff-jb">{{ p.jabatan }}</span>{% endif %}
+        {% if s %}
+        <span>{{ sumber_teks(s.sumber) }}</span>
+        <span>{{ s.waktu|sejak }} pukul {{ s.waktu|jam }}</span>
+        {% if s.berlaku_sampai and not s.expired %}<span>berlaku s.d. {{ s.berlaku_sampai|jam }}</span>{% endif %}
+        {% else %}<span>belum ada laporan</span>{% endif %}
+      </div>
+    </div>
+    <div class="staff-right">
+      <span class="lencana {{ s.css_class if s else 'lencana-kosong' }}">{{ s.label if s else 'Belum ada data' }}</span>
+    </div>
+  </div>
+  {% if s and s.expired %}<p class="tiny">Masa berlaku status sudah lewat, dianggap tidak ada.</p>{% endif %}
+</article>
+{% endmacro %}

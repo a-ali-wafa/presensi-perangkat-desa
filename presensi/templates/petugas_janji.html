@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% from "_kartu.html" import inisial %}
+{% block judul %}Jadwal Janji: Presensi Perangkat Desa{% endblock %}
+{% block isi %}
+
+<div class="page-hdr">
+  <span class="hdr-ic" aria-hidden="true">
+    <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"
+         stroke-linecap="round" stroke-linejoin="round">
+      <rect x="3.5" y="5" width="17" height="15.5" rx="3"/><path d="M3.5 10h17"/>
+      <path d="M8 3.5V6.5"/><path d="M16 3.5V6.5"/>
+    </svg>
+  </span>
+  <div>
+    <div class="hdr-title">Jadwal janji</div>
+    <div class="hdr-sub">{{ nama }}{% if janji %} &middot; {{ janji|length }} permintaan{% endif %}</div>
+  </div>
+</div>
+
+{% if pesan %}<p class="pesan-ok" role="status">{{ pesan }}</p>{% endif %}
+
+{% if not janji %}
+<div class="empty">
+  Belum ada janji temu yang dijadwalkan untuk Anda.<br>
+  <span class="tiny">Permintaan warga akan masuk ke halaman ini dan ke aplikasi Android.</span>
+</div>
+{% else %}
+{% for r in janji %}
+{% set cls = 'hadir' if r.status == 'accepted' else ('tidak' if r.status == 'rejected' else 'kosong') %}
+<article class="acard st-{{ cls }}">
+  <div class="appt-top" style="display:flex;gap:12px;align-items:flex-start;">
+    <div class="avatar av-{{ cls }}" aria-hidden="true">{{ inisial(r.citizen_nama) }}</div>
+    <div style="flex:1;min-width:0;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:8px;">
+        <div class="staff-nm" style="white-space:normal;">{{ r.citizen_nama }}</div>
+        {% if r.status == 'pending' %}
+          <span class="lencana lencana-kosong">Menunggu</span>
+        {% elif r.status == 'accepted' %}
+          <span class="lencana lencana-hadir">Diterima</span>
+        {% else %}
+          <span class="lencana lencana-tidak">Ditolak</span>
+        {% endif %}
+      </div>
+      <div class="meta-line" style="margin-top:5px;">
+        <span class="chipx ok">{{ r.tanggal }} &middot; {{ r.waktu }}</span>
+      </div>
+      <p class="tiny" style="margin:6px 0 0;color:var(--ink);">{{ r.keperluan }}</p>
+      {% if r.catatan %}
+      <div class="appt-note {% if r.status == 'accepted' %}ok{% else %}bad{% endif %}"
+           style="margin-top:10px;border-radius:12px;padding:10px 11px;font-size:12px;line-height:1.45;
+                  {% if r.status == 'accepted' %}background:var(--green-soft);color:#123F2C;border:1px solid #D3E8DC;
+                  {% else %}background:var(--red-soft);color:#7C2717;border:1px solid #F2D6CE;{% endif %}">
+        <span><b>Catatan untuk warga</b>{{ r.catatan }}</span>
+      </div>
+      {% endif %}
+      {% if r.status == 'pending' %}
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;">
+        <form method="post" action="{{ url_for('petugas_janji_aksi', janji_id=r.id) }}"
+              style="flex:1;min-width:210px;display:flex;gap:8px;">
+          <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+          <input type="hidden" name="status" value="accepted">
+          <input type="text" name="catatan" placeholder="Catatan (opsional)" maxlength="300"
+                 style="flex:1;min-width:0;min-height:44px;font-size:13.5px;">
+          <button type="submit" class="sm">Terima</button>
+        </form>
+        <form method="post" action="{{ url_for('petugas_janji_aksi', janji_id=r.id) }}"
+              style="display:flex;">
+          <input type="hidden" name="_csrf" value="{{ csrf_token }}">
+          <input type="hidden" name="status" value="rejected">
+          <button type="submit" class="danger sm">Tolak</button>
+        </form>
+      </div>
+      {% else %}
+      <p class="tiny" style="margin:10px 0 0;">
+        Nomor referensi warga: <span class="kotak-kode">{{ r.id }}</span>
+        &middot; lacak lewat <span class="kotak-kode">/api/appointments/track?ids={{ r.id }}</span>
+      </p>
+      {% endif %}
+    </div>
+  </div>
+</article>
+{% endfor %}
+{% endif %}
+
+<p style="margin:4px 0 0;"><a href="{{ url_for('petugas') }}" class="tombol secondary sm">Kembali ke halaman petugas</a></p>
+{% endblock %}
